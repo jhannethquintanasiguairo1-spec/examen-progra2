@@ -1,6 +1,8 @@
+
 package windows;
 
 public class MainNavigator {
+
     public MainNavigator() {
         showLogin();
     }
@@ -14,9 +16,10 @@ public class MainNavigator {
     }
 
     public void setAction(String actionRoute) {
-        if (actionRoute == "login") {
+        // == compara referencias y equals() compara el contenido de los String.
+        if ("login".equals(actionRoute)) {
             showLogin();
-        } else if (actionRoute == "grades") {
+        } else if ("grades".equals(actionRoute)) {
             showGrades();
         }
     }
