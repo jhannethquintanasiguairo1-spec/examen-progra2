@@ -86,6 +86,23 @@ public class MyTable extends JTable {
         return true;
     }
 
+    public double getAverage() {
+        int rowCount = model.getRowCount();
+
+        if (rowCount == 0) {
+            return Double.NaN;
+        }
+
+        double sum = 0;
+
+        for (int i = 0; i < rowCount; i++) {
+            int grade = ((Number) model.getValueAt(i, 1)).intValue();
+            sum += grade;
+        }
+
+        return sum / rowCount;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();
