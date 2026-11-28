@@ -72,6 +72,8 @@ public class GradesWindow extends JFrame {
         panel.add(scrollPane, BorderLayout.CENTER);
         panel.add(createBottomPanel(), BorderLayout.SOUTH);
 
+        updateAverage();
+
         setVisible(true);
     }
 
@@ -201,6 +203,8 @@ public class GradesWindow extends JFrame {
         gradeField.setText("");
 
         subjectField.requestFocusInWindow();
+
+        updateAverage();
     }
 
     private void deleteGrade() {
@@ -208,22 +212,32 @@ public class GradesWindow extends JFrame {
         if (!table.removeSelectedRow()) {
             JOptionPane.showMessageDialog(
                     this, "Selecciona una nota para borrar.");
+            return;
         }
+
+        updateAverage();
     }
 
-    private void showAverage() {
+    private boolean updateAverage() {
 
         double average = table.getAverage();
 
         if (Double.isNaN(average)) {
             averageLabel.setText("Promedio: --");
-
-            JOptionPane.showMessageDialog(
-                    this, "No hay notas");
-            return;
+            return false;
         }
 
         averageLabel.setText(
                 String.format("Promedio: %.2f", average));
+
+        return true;
+    }
+
+    private void showAverage() {
+
+        if (!updateAverage()) {
+            JOptionPane.showMessageDialog(
+                    this, "No hay notas");
+        }
     }
 }
