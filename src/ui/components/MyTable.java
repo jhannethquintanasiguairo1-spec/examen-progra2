@@ -1,3 +1,4 @@
+
 package ui.components;
 
 import java.awt.Color;
@@ -25,6 +26,7 @@ public class MyTable extends JTable {
                 return false;
             }
         };
+
         this.setModel(this.model);
 
         setFont(theme.font(Font.PLAIN, 14));
@@ -38,10 +40,10 @@ public class MyTable extends JTable {
         setSelectionForeground(theme.textOverColor());
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         setFocusable(false);
+
         styleCells();
         styleHeader();
         setData(rData);
-
     }
 
     private void styleCells() {
@@ -61,6 +63,7 @@ public class MyTable extends JTable {
 
     public void setData(Object[][] data) {
         model.setRowCount(0);
+
         for (Object[] row : data) {
             model.addRow(row);
         }
@@ -70,12 +73,28 @@ public class MyTable extends JTable {
         model.addRow(row);
     }
 
+    public boolean removeSelectedRow() {
+        int selectedRow = getSelectedRow();
+
+        if (selectedRow == -1) {
+            return false;
+        }
+
+        int modelRow = convertRowIndexToModel(selectedRow);
+        model.removeRow(modelRow);
+
+        return true;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();
-        scrollPane.setBorder(javax.swing.BorderFactory.createLineBorder(border));
+
+        scrollPane.setBorder(
+                javax.swing.BorderFactory.createLineBorder(border));
+
         scrollPane.getViewport().setBackground(theme.primaryBase());
+
         return scrollPane;
     }
-
 }
