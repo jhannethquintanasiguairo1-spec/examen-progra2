@@ -5,12 +5,14 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JOptionPane;
 import javax.swing.JLabel;
+import javax.swing.SwingConstants;
 
 import ui.components.MyPanel;
 import ui.components.MyTable;
@@ -19,18 +21,39 @@ import ui.components.MyTextField;
 import ui.themes.BaseTheme;
 
 public class GradesWindow extends JFrame {
+
+    private BaseTheme baseTheme;
+    private MyTable table;
+    private MyTextField subjectField;
+    private MyTextField gradeField;
+    private JLabel averageLabel;
+
     public GradesWindow() {
-        setTitle("Grades Window");
+        setTitle("Gestor de notas");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(920, 640);
         setMinimumSize(new Dimension(520, 620));
+        setLocationRelativeTo(null);
 
-        BaseTheme baseTheme = new BaseTheme();
+        baseTheme = new BaseTheme();
+
         getContentPane().setBackground(baseTheme.primaryBase());
 
-        MyPanel panel = new MyPanel(baseTheme, 10, new BorderLayout(0, 15));
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        MyPanel panel = new MyPanel(
+                baseTheme, 10, new BorderLayout(0, 15));
+
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
         add(panel);
+
+        JLabel titleLabel = new JLabel(
+                "Gestor de notas", SwingConstants.CENTER);
+
+        titleLabel.setForeground(baseTheme.textOverColor());
+        titleLabel.setFont(baseTheme.font(Font.BOLD, 26));
+
+        panel.add(titleLabel, BorderLayout.NORTH);
 
         String[] columns = { "Subject", "Grade" };
 
@@ -42,36 +65,67 @@ public class GradesWindow extends JFrame {
                 { "English", 48 }
         };
 
-        MyTable table = new MyTable(columns, data, baseTheme);
+        table = new MyTable(columns, data, baseTheme);
+
         JScrollPane scrollPane = table.inScrollPane();
+
         panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(createBottomPanel(), BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    private MyPanel createBottomPanel() {
 
         MyPanel bottomPanel = new MyPanel(
-                baseTheme, 10, new BorderLayout(0, 5));
+                baseTheme, 10, new BorderLayout(0, 12));
+
+        bottomPanel.setBorder(
+                BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         MyPanel formPanel = new MyPanel(
-                baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 10, 10));
+                baseTheme, 10, new BorderLayout(10, 0));
+
+        formPanel.setBorderColor(null);
+
+        MyPanel fieldsPanel = new MyPanel(
+                baseTheme, 10, new GridLayout(1, 2, 15, 0));
+
+        fieldsPanel.setBorderColor(null);
+
+        subjectField = new MyTextField("Ingrese la materia", baseTheme);
+        subjectField.setPreferredSize(new Dimension(100, 36));
+
+        gradeField = new MyTextField("0 - 100", baseTheme);
+        gradeField.setPreferredSize(new Dimension(80, 36));
+
+        fieldsPanel.add(createFieldPanel("Materia", subjectField));
+        fieldsPanel.add(createFieldPanel("Nota", gradeField));
+
+        MyButton addButton = createButton("Agregar");
+
+        MyPanel addPanel = new MyPanel(
+                baseTheme, 10, new BorderLayout());
+
+        addPanel.setBorderColor(null);
+
+        addPanel.add(addButton, BorderLayout.SOUTH);
+
+        formPanel.add(fieldsPanel, BorderLayout.CENTER);
+        formPanel.add(addPanel, BorderLayout.EAST);
 
         MyPanel actionsPanel = new MyPanel(
-                baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 10, 10));
+                baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 10, 5));
 
-        MyTextField subjectField = new MyTextField("Materia", baseTheme);
-        subjectField.setColumns(12);
+        actionsPanel.setBorderColor(null);
 
-        MyTextField gradeField = new MyTextField("Nota", baseTheme);
-        gradeField.setColumns(5);
+        MyButton deleteButton = createButton("Borrar");
+        MyButton averageButton = createButton("Promedio");
 
-        MyButton addButton = new MyButton("Agregar", baseTheme, 10);
-        MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
-        MyButton averageButton = new MyButton("Promedio", baseTheme, 10);
+        averageLabel = new JLabel("Promedio: --");
 
-        JLabel averageLabel = new JLabel("Promedio: --");
         averageLabel.setForeground(baseTheme.textOverColor());
-        averageLabel.setFont(baseTheme.font(Font.BOLD, 14));
-
-        formPanel.add(subjectField);
-        formPanel.add(gradeField);
-        formPanel.add(addButton);
+        averageLabel.setFont(baseTheme.font(Font.BOLD, 16));
 
         actionsPanel.add(deleteButton);
         actionsPanel.add(averageButton);
@@ -80,62 +134,96 @@ public class GradesWindow extends JFrame {
         bottomPanel.add(formPanel, BorderLayout.NORTH);
         bottomPanel.add(actionsPanel, BorderLayout.SOUTH);
 
-        panel.add(bottomPanel, BorderLayout.SOUTH);
+        addButton.addActionListener((event) -> addGrade());
+        deleteButton.addActionListener((event) -> deleteGrade());
+        averageButton.addActionListener((event) -> showAverage());
 
-        addButton.addActionListener((event) -> {
-            String subject = subjectField.getText().trim();
-            String gradeText = gradeField.getText().trim();
+        return bottomPanel;
+    }
 
-            if (subject.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                        this, "La materia no puede estar vacía.");
-                return;
-            }
+    private MyPanel createFieldPanel(String text, MyTextField field) {
 
-            int grade;
+        MyPanel fieldPanel = new MyPanel(
+                baseTheme, 10, new BorderLayout(0, 5));
 
-            try {
-                grade = Integer.parseInt(gradeText);
-            } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(
-                        this, "La nota debe ser un número entero.");
-                return;
-            }
+        fieldPanel.setBorderColor(null);
 
-            if (grade < 0 || grade > 100) {
-                JOptionPane.showMessageDialog(
-                        this, "La nota debe estar entre 0 y 100.");
-                return;
-            }
+        JLabel label = new JLabel(text);
 
-            table.addRow(new Object[] { subject, grade });
+        label.setForeground(baseTheme.textOverColor());
+        label.setFont(baseTheme.font(Font.PLAIN, 14));
 
-            subjectField.setText("");
-            gradeField.setText("");
-        });
+        fieldPanel.add(label, BorderLayout.NORTH);
+        fieldPanel.add(field, BorderLayout.CENTER);
 
-        deleteButton.addActionListener((event) -> {
-            if (!table.removeSelectedRow()) {
-                JOptionPane.showMessageDialog(
-                        this, "Selecciona una nota para borrar.");
-            }
-        });
+        return fieldPanel;
+    }
 
-        averageButton.addActionListener((event) -> {
-            double average = table.getAverage();
+    private MyButton createButton(String text) {
 
-            if (Double.isNaN(average)) {
-                averageLabel.setText("Promedio: --");
+        MyButton button = new MyButton(text, baseTheme, 10);
 
-                JOptionPane.showMessageDialog(
-                        this, "No hay notas");
-                return;
-            }
+        button.setPreferredSize(new Dimension(100, 36));
 
-            averageLabel.setText(
-                    String.format("Promedio: %.2f", average));
-        });
+        return button;
+    }
 
-        setVisible(true);
+    private void addGrade() {
+
+        String subject = subjectField.getText().trim();
+        String gradeText = gradeField.getText().trim();
+
+        if (subject.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this, "La materia no puede estar vacía.");
+            return;
+        }
+
+        int grade;
+
+        try {
+            grade = Integer.parseInt(gradeText);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this, "La nota debe ser un número entero.");
+            return;
+        }
+
+        if (grade < 0 || grade > 100) {
+            JOptionPane.showMessageDialog(
+                    this, "La nota debe estar entre 0 y 100.");
+            return;
+        }
+
+        table.addRow(new Object[] { subject, grade });
+
+        subjectField.setText("");
+        gradeField.setText("");
+
+        subjectField.requestFocusInWindow();
+    }
+
+    private void deleteGrade() {
+
+        if (!table.removeSelectedRow()) {
+            JOptionPane.showMessageDialog(
+                    this, "Selecciona una nota para borrar.");
+        }
+    }
+
+    private void showAverage() {
+
+        double average = table.getAverage();
+
+        if (Double.isNaN(average)) {
+            averageLabel.setText("Promedio: --");
+
+            JOptionPane.showMessageDialog(
+                    this, "No hay notas");
+            return;
+        }
+
+        averageLabel.setText(
+                String.format("Promedio: %.2f", average));
     }
 }
